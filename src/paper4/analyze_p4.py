@@ -11,6 +11,7 @@ Usage: python src/paper4/analyze_p4.py [--variant primary|native] [--model lr|rf
        python src/paper4/analyze_p4.py --features-only   (smoke test: no classifier)
 """
 import argparse
+import os
 import sys
 import warnings
 from pathlib import Path
@@ -150,7 +151,7 @@ def build(variant):
     rows = []
     for r in inv.itertuples():
         video = DV / ("NM" if r.cls == "NM" else f"{r.cls}/{r.folder}") / r.file
-        npz = ROOT / "results" / "paper4" / "mediapipe" / variant / video.parent.relative_to(DV) / f"{r.stem}.npz"
+        npz = (ROOT / "results" / "paper4" / "rtmpose" / "KOA-PD-NM" if EST == "rtmpose" else ROOT / "results" / "paper4" / "mediapipe" / variant) / video.parent.relative_to(DV) / f"{r.stem}.npz"
         if variant == "native" and not npz.exists():          # 30 fps clips have no native variant -> use primary
             npz = ROOT / "results" / "paper4" / "mediapipe" / "primary" / video.parent.relative_to(DV) / f"{r.stem}.npz"
         if not npz.exists():
@@ -261,6 +262,9 @@ def rq4_severity(persons, kind):
     return pd.DataFrame(rows)
 
 
+EST = os.environ.get("P4_EST", "mediapipe")   # "rtmpose" = second-estimator check (docs/second_estimator_plan.md, amendment 2026-12-09)
+
+
 if __name__ == "__main__":
     warnings.filterwarnings("ignore")
     ap = argparse.ArgumentParser()
@@ -269,9 +273,9 @@ if __name__ == "__main__":
     ap.add_argument("--exclude-s2", action="store_true"); ap.add_argument("--seq01", action="store_true")
     ap.add_argument("--koa-nm-50fps", action="store_true"); ap.add_argument("--features-only", action="store_true")
     a = ap.parse_args()
-    tag = f"{a.variant}_{a.model}" + ("_exS2" if a.exclude_s2 else "") + ("_seq01" if a.seq01 else "") + ("_koanm50" if a.koa_nm_50fps else "")
+    tag = f"{a.variant}_{a.model}" + ("_exS2" if a.exclude_s2 else "") + ("_seq01" if a.seq01 else "") + ("_koanm50" if a.koa_nm_50fps else "") + ("_rtmpose" if EST == "rtmpose" else "")
     out = ROOT / "results" / "paper4" / tag; out.mkdir(parents=True, exist_ok=True)
-    feats_csv = ROOT / "results" / "paper4" / f"passes_{a.variant}.csv"
+    feats_csv = ROOT / "results" / "paper4" / f"passes_{a.variant}{'_rtmpose' if EST == 'rtmpose' else ''}.csv"
     if feats_csv.exists():
         p = pd.read_csv(feats_csv)
     else:

@@ -22,7 +22,7 @@ Code and result tables for the paper of the same title. An acquisition audit of 
 | `src/paper4/run_stats_p4.sh` | Shell wrapper that runs the analysis variants in order. |
 | `src/paper4/strict_nuisance.py` | Paper 4, exploratory analysis added after internal review (2026-11-16; plan v0.4). |
 | `docs/` | Pre-registered analysis plan(s) with dated amendments, written before outcomes were computed. |
-| `results/` | Result tables (80 files: CSV, JSON, text summaries). Landmark files and videos are not included. |
+| `results/` | Result tables (92 files: CSV, JSON, text summaries). Landmark files and videos are not included. |
 | `data/<dataset>/` | Checksum manifests only (MD5/SHA-256 of the files we downloaded). The data are not included. |
 | `models/SHA256SUMS` | SHA-256 of the MediaPipe Pose Landmarker model files used. |
 
