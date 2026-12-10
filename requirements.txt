@@ -7,3 +7,5 @@ matplotlib==3.10.9
 opencv-python==4.13.0.92
 mediapipe==0.10.35
 pillow==12.3.0
+rtmlib==0.0.16
+onnxruntime==1.31.0

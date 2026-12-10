@@ -10,6 +10,9 @@ Code and result tables for the paper of the same title. An acquisition audit of 
 | `src/figstyle.py` | Shared figure style for all four papers (IEEE: 3.5 in single column, 7.16 in double column). |
 | `src/extract_mediapipe.py` | Run MediaPipe PoseLandmarker (Tasks API) on a video and save per-frame landmarks. |
 | `src/run_mp_jobs.py` | Generic MediaPipe job runner for Papers 5-7 (2026-11-17). |
+| `src/extract_rtmpose.py` | Second-estimator extraction (pre-registered 2026-11-17, docs/second_estimator_plan.md). |
+| `src/run_rtm_jobs.py` | Job runner for the second estimator (docs/second_estimator_plan.md). Mirrors each paper's MediaPipe job list (same videos, frame rates, keep patterns and crops) and writes to results/paperN/rtmpose[_3d]/... . Usage: python src/run_rtm_jobs.py STAGE [workers]   STAGE in p1 p3 p4 p5 p6 p8 p2_3d p7_3d |
+| `src/calibrate_rtm3d.py` | Reference-free depth-scale calibration for RTMW3D output (docs/second_estimator_plan.md, fixed 2026-11-17). RTMW3D gives x, y in model-input pixels and a normalised depth z (not metric). For each video one factor s rescales z (z' = s*z), chosen on a log grid (10 to 2000, 200 values) to minimise the summed coefficient of variation across frames of four limb-length ratios: thigh, shank, upper arm and forearm (left and right averaged), each divided by the frame's summed length of all eight limbs. Uses the video only, never a reference. Usage: python src/calibrate_rtm3d.py <in_dir> <out_dir>   (writes the same npz with 'world' = calibrated x, y, s*z) |
 | `src/paper4/analyze_p4.py` | Paper 4 (plan docs/analysis_plan_paper4.md v0.1-v0.2): shortcut / leakage audit of KOA-PD-NM. |
 | `src/paper4/background_classifier.py` | Paper 4, exploratory analysis 4A (added 2026-11-17 after internal review; plan v0.5). |
 | `src/paper4/describe_groups.py` | Paper 4, descriptive table: median [IQR] of gait and selected recording features by diagnostic group (analysed persons, primary pipeline). Descriptive only, no inference. Output: results/paper4/group_descriptives.csv |
@@ -45,6 +48,7 @@ pip install -r requirements.txt
 python src/paper4/run_mediapipe.py primary 2   # also: native, np2
 bash src/paper4/run_stats_p4.sh              # primary and sensitivity analyses
 python src/paper4/strict_nuisance.py && python src/paper4/background_classifier.py   # exploratory
+python src/run_rtm_jobs.py p4 && P4_EST=rtmpose python src/paper4/analyze_p4.py   # second estimator (second_estimator_plan.md)
 python src/paper4/describe_groups.py
 python src/paper4/make_figures.py && python src/paper4/fig_group_backgrounds.py && python src/paper4/fig_group_frames.py
 ```
